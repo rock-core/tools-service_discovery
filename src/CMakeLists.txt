@@ -28,7 +28,10 @@ set( HEADERS
 )
 
 find_package(Threads)
-rock_library(${PROJECT_NAME} 
+# The public headers use Boost.Regex (a library up to Boost 1.75) and Boost.Thread's mutexes
+# (header-only)
+find_package(Boost REQUIRED COMPONENTS regex)
+rock_library(${PROJECT_NAME}
                     SOURCES ${SOURCES}
                     HEADERS ${HEADERS}
                     DEPS_PKGCONFIG sigc++-2.0
@@ -36,9 +39,10 @@ rock_library(${PROJECT_NAME}
                         avahi-client
                         avahi-core
                         dbus-1
+                    DEPS_TARGET Boost::regex
                     DEPS_PLAIN Threads
 )
-target_link_libraries(${PROJECT_NAME} ${Boost_REGEX_LIBRARY} ${Boost_SYSTEM_LIBRARY} ${CMAKE_THREAD_LIBS_INIT})
+target_link_libraries(${PROJECT_NAME} ${CMAKE_THREAD_LIBS_INIT})
 
 set(UTIL_BROWSE ${PROJECT_NAME}-browse)
 rock_executable(${UTIL_BROWSE} utils/Browse.cpp
